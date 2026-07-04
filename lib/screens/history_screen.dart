@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:the_hundredfold_calc/models/calculation_entry.dart';
+import 'package:the_hundredfold_calc/theme/app_colors.dart';
+import 'package:the_hundredfold_calc/widgets/space_background.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({
@@ -16,11 +18,10 @@ class HistoryScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF121212),
+      backgroundColor: Colors.transparent,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('History'),
-        centerTitle: true,
-        backgroundColor: const Color(0xFF1E1E1E),
         actions: [
           if (history.isNotEmpty)
             IconButton(
@@ -33,70 +34,101 @@ class HistoryScreen extends StatelessWidget {
             ),
         ],
       ),
-      body: history.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.history,
-                      size: 64,
-                      color: theme.colorScheme.primary.withValues(alpha: 0.5),
+      body: SpaceBackground(
+        child: SafeArea(
+          child: history.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.history,
+                          size: 64,
+                          color: AppColors.mint.withValues(alpha: 0.5),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'No calculations yet',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Completed calculations will appear here after you press =',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: AppColors.textMuted,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'No calculations yet',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Completed calculations will appear here after you press =',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: Colors.white38,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+                  ),
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                  itemCount: history.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    final entry = history[index];
+                    return _HistoryTile(entry: entry);
+                  },
                 ),
-              ),
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: history.length,
-              separatorBuilder: (_, __) => const Divider(height: 1, indent: 16, endIndent: 16),
-              itemBuilder: (context, index) {
-                final entry = history[index];
-                return ListTile(
-                  title: Text(
-                    entry.expression,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: Colors.white60,
-                      fontFamily: 'monospace',
-                    ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HistoryTile extends StatelessWidget {
+  const _HistoryTile({required this.entry});
+
+  final CalculationEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      decoration: BoxDecoration(
+        color: AppColors.panelGlass.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.panelBorder),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  entry.expression,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
                   ),
-                  subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      '= ${entry.result}',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                        fontFamily: 'monospace',
-                      ),
-                    ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '= ${entry.result}',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.mintBright,
                   ),
-                  trailing: Text(
-                    _formatTime(entry.timestamp),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: Colors.white38,
-                    ),
-                  ),
-                );
-              },
+                ),
+              ],
             ),
+          ),
+          Text(
+            _formatTime(entry.timestamp),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.textMuted,
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:the_hundredfold_calc/screens/calculator_screen.dart';
+import 'package:the_hundredfold_calc/theme/app_theme.dart';
 
 void main() {
   runApp(const TheHundredFoldCalcApp());
@@ -13,13 +14,7 @@ class TheHundredFoldCalcApp extends StatelessWidget {
     return MaterialApp(
       title: 'TheHundredFold Calc',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2E7D32),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.dark,
       home: const CalculatorScreen(),
     );
   }
