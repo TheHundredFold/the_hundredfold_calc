@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:the_hundredfold_calc/models/calculation_entry.dart';
+import 'package:the_hundredfold_calc/screens/history_screen.dart';
 
 enum _Operator { add, subtract, multiply, divide }
 
@@ -175,9 +176,29 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     }
   }
 
+  String? get _expressionLine {
+    if (_storedOperand == null || _pendingOperator == null) return null;
+    final symbol = _operatorSymbol(_pendingOperator!);
+    if (_waitingForOperand) {
+      return '$_storedOperand $symbol';
+    }
+    return '$_storedOperand $symbol $_display';
+  }
+
+  void _openHistory() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => HistoryScreen(
+          history: _history,
+          onClearHistory: _clearHistory,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final expressionLine = _expressionLine;
 
     return Scaffold(
       backgroundColor: const Color(0xFF121212),
@@ -186,34 +207,24 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         centerTitle: true,
         backgroundColor: const Color(0xFF1E1E1E),
         actions: [
-          if (_history.isNotEmpty)
-            IconButton(
-              tooltip: 'Clear history',
-              onPressed: _clearHistory,
-              icon: const Icon(Icons.delete_sweep_outlined),
+          IconButton(
+            tooltip: 'History',
+            onPressed: _openHistory,
+            icon: Badge(
+              isLabelVisible: _history.isNotEmpty,
+              label: Text('${_history.length}'),
+              child: const Icon(Icons.history),
             ),
+          ),
         ],
       ),
       body: SafeArea(
         child: Column(
           children: [
             Expanded(
-              flex: 2,
-              child: _HistoryPanel(history: _history),
-            ),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              color: const Color(0xFF1A1A1A),
-              child: Text(
-                _display,
-                textAlign: TextAlign.end,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.displaySmall?.copyWith(
-                  fontWeight: FontWeight.w300,
-                  letterSpacing: 1.2,
-                ),
+              child: _CalculatorDisplay(
+                expression: expressionLine,
+                value: _display,
               ),
             ),
             Expanded(
@@ -284,86 +295,62 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   }
 }
 
-class _HistoryPanel extends StatelessWidget {
-  const _HistoryPanel({required this.history});
+class _CalculatorDisplay extends StatelessWidget {
+  const _CalculatorDisplay({
+    required this.expression,
+    required this.value,
+  });
 
-  final List<CalculationEntry> history;
+  final String? expression;
+  final String value;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: const Color(0xFF1A1A1A),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF2E7D32).withValues(alpha: 0.3)),
+        border: Border.all(color: const Color(0xFF2E7D32).withValues(alpha: 0.25)),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.history,
-                  size: 18,
-                  color: Theme.of(context).colorScheme.primary,
+          if (expression != null)
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                expression!,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: Colors.white54,
+                  fontWeight: FontWeight.w400,
+                  fontFamily: 'monospace',
+                  letterSpacing: 1,
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  'History',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-              ],
+              ),
             ),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: history.isEmpty
-                ? Center(
-                    child: Text(
-                      'Calculations appear here after you press =',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.white38,
-                          ),
-                      textAlign: TextAlign.center,
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    itemCount: history.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1, indent: 16, endIndent: 16),
-                    itemBuilder: (context, index) {
-                      final entry = history[index];
-                      return ListTile(
-                        dense: true,
-                        title: Text(
-                          entry.displayText,
-                          style: const TextStyle(fontFamily: 'monospace'),
-                        ),
-                        trailing: Text(
-                          _formatTime(entry.timestamp),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Colors.white38,
-                              ),
-                        ),
-                      );
-                    },
-                  ),
+          if (expression != null) const SizedBox(height: 12),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(
+              value,
+              style: theme.textTheme.displayMedium?.copyWith(
+                fontWeight: FontWeight.w300,
+                fontFamily: 'monospace',
+                letterSpacing: 1.2,
+              ),
+            ),
           ),
         ],
       ),
     );
-  }
-
-  String _formatTime(DateTime time) {
-    final hour = time.hour.toString().padLeft(2, '0');
-    final minute = time.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
   }
 }
 
