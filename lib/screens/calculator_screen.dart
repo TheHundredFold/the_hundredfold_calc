@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:the_hundredfold_calc/controllers/calculator_controller.dart';
 import 'package:the_hundredfold_calc/screens/history_screen.dart';
+import 'package:the_hundredfold_calc/screens/unit_converter_screen.dart';
 import 'package:the_hundredfold_calc/services/calculator_engine.dart';
 import 'package:the_hundredfold_calc/theme/app_colors.dart';
 import 'package:the_hundredfold_calc/widgets/calculator_display.dart';
@@ -34,6 +35,14 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     );
   }
 
+  void _openUnitConverter() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => const UnitConverterScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -42,6 +51,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       appBar: AppBar(
         title: const Text('TheHundredFold Calc'),
         actions: [
+          IconButton(
+            tooltip: 'Unit Converter',
+            onPressed: _openUnitConverter,
+            icon: const Icon(Icons.swap_horiz),
+          ),
           AnimatedBuilder(
             animation: _controller,
             builder: (context, _) => IconButton(
