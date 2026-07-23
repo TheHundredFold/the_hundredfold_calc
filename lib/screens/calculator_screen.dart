@@ -78,14 +78,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             builder: (context, _) {
               return Column(
                 children: [
-                  Expanded(
-                    child: CalculatorDisplay(
-                      expression: _controller.expressionLine,
-                      value: _controller.display,
-                    ),
+                  CalculatorDisplay(
+                    expressionController: _controller.expressionController,
+                    expressionFocus: _controller.expressionFocus,
+                    value: _controller.display,
                   ),
                   Expanded(
-                    flex: 3,
                     child: Padding(
                       padding: const EdgeInsets.all(12),
                       child: _KeyPad(controller: _controller),
